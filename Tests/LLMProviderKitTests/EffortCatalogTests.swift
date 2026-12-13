@@ -155,12 +155,32 @@ struct OverrideRulesParsingTests {
     }
 }
 
-/// GPT-6 Sol and Luna reached the ChatGPT subscription (2026-10); they take
-/// the same levels as every other model on that endpoint.
+/// GPT-6 levels on the ChatGPT subscription, as the server stated them when
+/// sent Off and Minimal (2026-12-12). No GPT-6 model takes Minimal.
 struct GPT6SubscriptionEffortTests {
-    @Test func solAndLunaHaveTheSubscriptionLevels() {
-        let catalog = EffortCatalog.shared
-        for model in ["gpt-6-sol", "gpt-6-luna", "gpt-6-sol-fast", "gpt-6-1-sol", "gpt-6-astra"] {
+    let catalog = EffortCatalog.shared
+
+    @Test func astraAndNewerSolStartAtLow() {
+        for model in ["gpt-6-astra", "gpt-6.1-sol", "gpt-6.2-astra", "gpt-6.2-sol", "gpt-6.3-astra"] {
+            let v = catalog.vocabulary(provider: "chatgptCodex", model: model)
+            #expect(v?.supported == [.low, .medium, .high, .xhigh, .max], "\(model)")
+        }
+    }
+
+    @Test func solLunaTerraAlsoTakeOff() {
+        for model in ["gpt-6-sol", "gpt-6-sol-fast", "gpt-6-luna", "gpt-6.1-terra"] {
+            let v = catalog.vocabulary(provider: "chatgptCodex", model: model)
+            #expect(v?.supported == [.off, .low, .medium, .high, .xhigh, .max], "\(model)")
+        }
+    }
+
+    @Test func unlistedSixPointModelGetsTheCommonSet() {
+        let v = catalog.vocabulary(provider: "chatgptCodex", model: "gpt-6.4-nova")
+        #expect(v?.supported == [.low, .medium, .high, .xhigh, .max])
+    }
+
+    @Test func olderModelsKeepTheFullSet() {
+        for model in ["gpt-6-1-sol", "gpt-5.6-sol", "gpt-5.5"] {
             let v = catalog.vocabulary(provider: "chatgptCodex", model: model)
             #expect(v?.supported == [.off, .minimal, .low, .medium, .high, .xhigh, .max], "\(model)")
         }

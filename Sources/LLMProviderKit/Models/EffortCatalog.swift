@@ -293,10 +293,24 @@ public final class EffortCatalog: @unchecked Sendable {
         // A server's own rejection outranks a vendor's catalog. Hermes had it
         // right ("ultra is the Codex product tier: no wire accepts it") and was
         // clearly written from the same 400.
+        //
+        // GPT-6 narrowed it per model. Each was sent Off and Minimal on
+        // 2026-12-12; the refusal names that model's own set:
+        //   Astra, 6.1 Sol, 6.2 Astra/Sol, 6.3 Astra: 'low' … 'max'
+        //   6 Sol, 6 Luna, 6.1 Terra:                 'none', 'low' … 'max'
+        // No GPT-6 model takes Minimal. A 6.x model not listed here gets the
+        // set every one of them accepts.
         let codex: [LLMReasoningEffort] = [.off, .minimal, .low, .medium, .high, .xhigh, .max]
+        let gpt6: [LLMReasoningEffort] = [.low, .medium, .high, .xhigh, .max]
+        let gpt6Off: [LLMReasoningEffort] = [.off, .low, .medium, .high, .xhigh, .max]
         all.merge(rules("chatgptcodex", [
-            ("gpt-6-astra*", codex, [:]), ("gpt-6-sol*", codex, [:]),
-            ("gpt-6-luna*", codex, [:]), ("gpt-6-1*", codex, [:]),
+            ("gpt-6.*", gpt6, [:]),
+            ("gpt-6-astra*", gpt6, [:]), ("gpt-6.1-sol*", gpt6, [:]),
+            ("gpt-6.2-astra*", gpt6, [:]), ("gpt-6.2-sol*", gpt6, [:]),
+            ("gpt-6.3-astra*", gpt6, [:]),
+            ("gpt-6-sol*", gpt6Off, [:]), ("gpt-6-luna*", gpt6Off, [:]),
+            ("gpt-6.1-terra*", gpt6Off, [:]),
+            ("gpt-6-1*", codex, [:]),
             ("gpt-5.6-sol*", codex, [:]),
             ("gpt-5.6-terra*", codex, [:]), ("gpt-5.6-luna*", codex, [:]),
             ("gpt-daybreak-blue*", codex, [:]), ("gpt-daybreak-red*", codex, [:]),
